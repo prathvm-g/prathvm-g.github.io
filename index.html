@@ -1,0 +1,623 @@
+<meta charset="utf-8">
+<title>Pratham Gupta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Pratham Gupta: data science student who builds and ships ML products. FrameIQ, Quant Bot, NeuroResearch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~1080px) of case studies, each pairing a short write-up with a live demo built from the repo's real behaviour. Data colours borrow matplotlib's tab10 blue/orange. */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --sunk:#eaeef4;
+  --ink:#0f1a2b; --muted:#56627a; --line:#d8dfe9;
+  --c0:#1f77b4; --c1:#e8730c; --c0-soft:rgba(31,119,180,.16); --c1-soft:rgba(232,115,12,.16);
+  --good:#2a8a57; --warn:#c0392b;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c121d; --surface:#131b29; --sunk:#0f1622;
+  --ink:#e6ebf3; --muted:#93a0b6; --line:#243047;
+  --c0:#4ea3e0; --c1:#f39a4a; --c0-soft:rgba(78,163,224,.2); --c1-soft:rgba(243,154,74,.2);
+  --good:#4cc283; --warn:#ef6b5c; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0c121d; --surface:#131b29; --sunk:#0f1622;
+  --ink:#e6ebf3; --muted:#93a0b6; --line:#243047;
+  --c0:#4ea3e0; --c1:#f39a4a; --c0-soft:rgba(78,163,224,.2); --c1-soft:rgba(243,154,74,.2);
+  --good:#4cc283; --warn:#ef6b5c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.mono{font-family:var(--mono)}
+.eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2px solid var(--c0);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* nav */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)))}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(16px,env(safe-area-inset-left,0px))}
+.mark{font:800 18px var(--display);text-decoration:none;letter-spacing:-.03em}
+.mark span{color:var(--c1)}
+nav ul{display:flex;gap:18px;list-style:none;margin:0 0 0 auto;padding:0;font-size:14px}
+nav ul a{text-decoration:none;color:var(--muted)}
+nav ul a:hover{color:var(--ink)}
+@media (max-width:620px){nav ul li.opt{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:64px 56px}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:32px;padding-block:40px}}
+.hero h1{font-size:clamp(44px,7vw,76px);line-height:.95;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--c0)}
+.lede{font-size:18px;color:var(--muted);max-width:52ch;margin-top:20px}
+.lede b{color:var(--ink);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}
+.stat b{display:block;font:700 30px/1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);
+  text-decoration:none;font-weight:500;font-size:15px;background:var(--surface);transition:border-color .15s,transform .15s}
+.btn:hover{border-color:var(--ink);transform:translateY(-1px)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* knn lab */
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.lab-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lab-head .acc{font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+.lab canvas{display:block;width:100%;aspect-ratio:5/4;cursor:crosshair;touch-action:manipulation;max-width:100%}
+.lab-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border-top:1px solid var(--line);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:5px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.seg button[aria-pressed="true"]{background:var(--sunk);font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lab-ctl label{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono)}
+.lab-ctl input[type=range]{width:90px;accent-color:var(--c0)}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+.ghost:hover{border-color:var(--ink)}
+.lab-note{padding:0 14px 12px;font-size:12.5px;color:var(--muted)}
+
+/* sections */
+section{padding-block:72px;border-top:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.sec-head h2{font-size:clamp(30px,4vw,44px);font-weight:700}
+.sec-head p{color:var(--muted);max-width:46ch}
+
+/* case studies */
+.case{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;padding-block:44px;border-top:1px dashed var(--line)}
+.case:first-of-type{border-top:0;padding-top:0}
+@media (max-width:860px){.case{grid-template-columns:1fr;gap:24px}}
+.case h3{font-size:32px;font-weight:700;margin-top:6px}
+.case .tag{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font:500 11.5px var(--mono);padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.live{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,transparent)}
+.pill.paper{color:var(--c1);border-color:color-mix(in srgb,var(--c1) 45%,transparent)}
+.case .pitch{font-size:17px;margin-top:12px}
+.case ul.pts{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px;color:var(--muted);font-size:15px}
+.case ul.pts li{padding-left:18px;position:relative}
+.case ul.pts li::before{content:"";position:absolute;left:0;top:.7em;width:8px;height:2px;background:var(--c0)}
+.case ul.pts b{color:var(--ink);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:20px}
+.facts div{background:var(--surface);padding:10px 12px}
+.facts b{display:block;font:700 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.facts span{font-size:12px;color:var(--muted)}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.links{display:flex;gap:16px;margin-top:18px;font-size:14px;flex-wrap:wrap}
+.links a{font-weight:500;text-underline-offset:3px}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;align-self:start}
+.demo-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+
+/* frameiq stepper */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;position:relative}
+.steps button{border:1px solid var(--line);background:var(--sunk);border-radius:8px;padding:10px 6px 8px;text-align:left;font-size:12px;line-height:1.25;min-height:64px;
+  display:flex;flex-direction:column;gap:4px;transition:background .15s,border-color .15s}
+.steps button .n{font:500 11px var(--mono);color:var(--muted)}
+.steps button[aria-selected="true"]{background:var(--c0-soft);border-color:var(--c0)}
+.steps button.done{border-color:color-mix(in srgb,var(--c0) 40%,var(--line))}
+@media (max-width:520px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step-body{margin-top:14px;padding:14px;border-radius:var(--r);background:var(--sunk);min-height:150px}
+.step-body h4{margin:0 0 6px;font:600 16px var(--body)}
+.step-body p{font-size:14.5px;color:var(--muted)}
+.step-body .under{margin-top:10px;font:12px var(--mono);color:var(--muted)}
+.check{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.check span{font:500 12px var(--mono);padding:6px;border-radius:6px;background:var(--surface);border:1px solid var(--line);text-align:center}
+.check span.ok{color:var(--good)}
+.check span.redo{color:var(--warn)}
+@media (max-width:420px){.check{grid-template-columns:repeat(2,1fr)}}
+
+/* quant chart */
+.chart-wrap{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:420px;height:auto}
+.chart text{fill:var(--muted);font:11px var(--mono)}
+.chart .zero{stroke:var(--ink);stroke-width:1}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.verdict{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:8px;background:var(--sunk)}
+.gates{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}
+.gates span{font:500 11.5px var(--mono);padding:4px 8px;border-radius:6px;background:var(--sunk)}
+.gates i{color:var(--muted);font-style:normal;font-size:12px}
+
+/* neuro loop */
+.agents{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.agent{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--sunk);transition:border-color .2s,background .2s}
+.agent b{display:block;font-size:14px}
+.agent span{font-size:12px;color:var(--muted)}
+.agent.on{border-color:var(--c0);background:var(--c0-soft)}
+.loop-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:14px;font-size:13px}
+.loop-ctl label{display:inline-flex;gap:8px;align-items:center;font-family:var(--mono)}
+.loop-ctl input[type=range]{width:100px;accent-color:var(--c0)}
+.runbtn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14px}
+.runbtn:disabled{opacity:.5;cursor:default}
+.rubric{display:grid;gap:8px;margin-top:14px}
+.rrow{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;font:12.5px var(--mono)}
+.bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--c0);border-radius:4px;transition:width .45s ease}
+.rrow.total .bar i{background:var(--c1)}
+.thr{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.log{margin-top:12px;font:12.5px/1.6 var(--mono);color:var(--muted);background:var(--sunk);border-radius:8px;padding:10px 12px;min-height:84px;max-height:150px;overflow:auto}
+.log .pass{color:var(--good)} .log .fail{color:var(--warn)}
+
+/* more work */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--ink);transform:translateY(-2px)}
+.card h4{margin:0;font:600 16px var(--body)}
+.card p{font-size:14px;color:var(--muted);flex:1}
+.card .meta{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--muted)}
+.card[hidden]{display:none!important}
+
+/* toolbelt */
+.belt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+@media (max-width:860px){.belt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.belt{grid-template-columns:1fr}}
+.belt h4{margin:0 0 10px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.belt .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 9px;font-size:13.5px}
+.chip[aria-pressed="true"]{border-color:var(--c0);background:var(--c0-soft)}
+.used{margin-top:24px;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);font-size:15px;min-height:52px}
+.used b{font-weight:600}
+
+/* principles */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.rules{grid-template-columns:1fr}}
+.rule{padding:18px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line)}
+.rule q{display:block;font:600 18px/1.35 var(--display);quotes:none}
+.rule p{margin-top:8px;font-size:14.5px;color:var(--muted)}
+.rule .src{margin-top:10px;font:12px var(--mono);color:var(--muted)}
+
+/* contact */
+.contact{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
+@media (max-width:760px){.contact{grid-template-columns:1fr}}
+.contact h2{font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1}
+.mail{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mail code{font:500 16px var(--mono);padding:8px 12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);user-select:all;word-break:break-all}
+footer{padding-block:28px 40px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="mark" href="#top">PG<span>.</span></a>
+    <ul>
+      <li><a href="#work">Projects</a></li>
+      <li class="opt"><a href="#more">Notebooks</a></li>
+      <li class="opt"><a href="#toolbelt">Toolbelt</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Data science student · builds with AI agents</p>
+      <h1>Pratham<br><em>Gupta</em></h1>
+      <p class="lede">I take a model from a notebook to a product people can use. Right now that's <b>FrameIQ</b>, a live AI product-photo tool for Shopify sellers, <b>Quant Bot</b>, a paper-trading system that checks every night that it still matches its own backtest, and <b>NeuroResearch</b>, a self-correcting team of research agents.</p>
+      <div class="stats">
+        <div class="stat"><b data-count="382">382</b><span>commits across FrameIQ<br>and Quant Bot</span></div>
+        <div class="stat"><b data-count="342">342</b><span>backtest runs logged,<br>pass or fail</span></div>
+        <div class="stat"><b data-count="17">17</b><span>trading bots running<br>24/7 on a phone</span></div>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#work">See the projects</a>
+        <a class="btn" href="https://github.com/prathvm-g" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+
+    <figure class="lab" aria-label="Interactive k-nearest-neighbours classifier">
+      <div class="lab-head">
+        <span class="eyebrow">Try it · k-NN classifier</span>
+        <span class="acc" id="knnAcc" aria-live="polite">LOO acc —</span>
+      </div>
+      <canvas id="knn" role="img" aria-label="Scatter plot of two classes with the k-nearest-neighbours decision regions shaded"></canvas>
+      <div class="lab-ctl">
+        <div class="seg" role="group" aria-label="Class to add">
+          <button id="cls0" aria-pressed="true"><i class="dot" style="background:var(--c0)"></i>Class A</button>
+          <button id="cls1" aria-pressed="false"><i class="dot" style="background:var(--c1)"></i>Class B</button>
+        </div>
+        <label for="kSlider">k = <output id="kOut">5</output> <input id="kSlider" type="range" min="1" max="15" step="2" value="5"></label>
+        <button class="ghost" id="knnReset">Reset</button>
+        <button class="ghost" id="knnClear">Clear</button>
+      </div>
+      <p class="lab-note">Click to add points. Raise k and the boundary smooths out. Leave-one-out accuracy updates as you go.</p>
+    </figure>
+  </header>
+
+  <section id="work" aria-labelledby="work-h">
+    <div class="sec-head">
+      <h2 id="work-h">Projects</h2>
+      <p>Three systems, each with a demo that works the way the real one does. Data and numbers come from the repos.</p>
+    </div>
+
+    <!-- FrameIQ -->
+    <article class="case">
+      <div>
+        <div class="tag"><span class="pill live">● Live product</span><span class="pill">May 2026 →</span></div>
+        <h3>FrameIQ</h3>
+        <p class="pitch">One phone photo of a product in. A white main image, three lifestyle scenes, a title, a description and tags out. About a minute later it's a draft listing in the seller's Shopify store.</p>
+        <ul class="pts">
+          <li><b>Camera coach</b> in the browser uses MediaPipe to check light, focus and angle before the shot.</li>
+          <li><b>Fidelity check:</b> every generated image is compared to the original for shape, colour, text and logo, and regenerated if anything drifted.</li>
+          <li><b>A real business:</b> Clerk auth, Razorpay pay-per-listing packs, a Shopify app with compliance webhooks, and Amazon.in publishing through SP-API.</li>
+        </ul>
+        <div class="facts">
+          <div><b>112</b><span>commits</span></div>
+          <div><b>24</b><span>API routes</span></div>
+          <div><b>~1 min</b><span>photo to listing</span></div>
+        </div>
+        <div class="stack">
+          <span class="pill">Next.js 16</span><span class="pill">TypeScript</span><span class="pill">MediaPipe</span><span class="pill">Gemini</span><span class="pill">Groq</span><span class="pill">MongoDB</span><span class="pill">Cloudinary</span><span class="pill">Shopify API</span><span class="pill">SP-API</span><span class="pill">Sentry</span>
+        </div>
+        <div class="links">
+          <a href="https://frame-iq-ai-product-photography-ass.vercel.app" target="_blank" rel="noopener">Live site ↗</a>
+          <a href="https://github.com/prathvm-g/FrameIQ-AI-product-photography-assistant" target="_blank" rel="noopener">Code ↗</a>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="demo-title"><span class="eyebrow">Pipeline · click a stage</span><button class="ghost" id="fiqPlay">▶ Play</button></div>
+        <div class="steps" role="tablist" aria-label="FrameIQ pipeline stages" id="fiqSteps"></div>
+        <div class="step-body" id="fiqBody" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </article>
+
+    <!-- Quant Bot -->
+    <article class="case">
+      <div>
+        <div class="tag"><span class="pill paper">● Paper trading</span><span class="pill">Sep 2026 →</span></div>
+        <h3>Quant Bot</h3>
+        <p class="pitch">A rule-based trading system that treats every result as a hypothesis. Strategies get pre-registered, validated across regimes, and paper-traded for 8 to 12 weeks before any money moves. No live orders yet, by design.</p>
+        <ul class="pts">
+          <li><b>17 bots, 4 strategies</b> (Turtle breakout, Bollinger mean reversion, turn-of-month, intraday high) across NIFTY, nine sector indices, EURUSD, BTC and crude.</li>
+          <li><b>Runs on a spare Android phone</b> in Termux. At 06:00 it reconciles every bot against its backtest and publishes to GitHub, and a watchdog emails if the report is missing.</li>
+          <li><b>Risk is load-bearing:</b> 1% risk per trade, a daily-loss halt, an order throttle, and 100% branch coverage on the risk module. No AI in the order path.</li>
+        </ul>
+        <div class="facts">
+          <div><b>270</b><span>commits</span></div>
+          <div><b>39</b><span>research rounds</span></div>
+          <div><b>31</b><span>test files</span></div>
+        </div>
+        <div class="stack">
+          <span class="pill">Python 3.11</span><span class="pill">pandas</span><span class="pill">SQLite</span><span class="pill">pytest</span><span class="pill">uv</span><span class="pill">GitHub Actions</span><span class="pill">Kite API</span><span class="pill">Termux</span>
+        </div>
+        <div class="links">
+          <a href="https://github.com/prathvm-g/Quant-Bot" target="_blank" rel="noopener">Code ↗</a>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="demo-title">
+          <span class="eyebrow">Walk-forward Sharpe · real runs</span>
+          <div class="seg" role="group" aria-label="Backtest run" id="qbSeg"></div>
+        </div>
+        <div class="chart-wrap"><div class="chart" id="qbChart"></div></div>
+        <div class="legend">
+          <span><i style="background:var(--c0)"></i>Sharpe per slice</span>
+          <span><i style="background:repeating-linear-gradient(45deg,var(--warn) 0 3px,transparent 3px 6px);border:1px solid var(--warn)"></i>Flagged as too good</span>
+        </div>
+        <p class="verdict" id="qbVerdict"></p>
+        <div class="gates" aria-label="Validation gates">
+          <span>pre-register</span><i>→</i><span>in-sample</span><i>→</i><span>out-of-sample</span><i>→</i><span>6 regimes</span><i>→</i><span>uncorrelated asset</span><i>→</i><span>corr &lt; 0.3</span><i>→</i><span>8–12 wk paper</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- NeuroResearch -->
+    <article class="case">
+      <div>
+        <div class="tag"><span class="pill live">● Live demo</span><span class="pill">Team project</span></div>
+        <h3>NeuroResearch</h3>
+        <p class="pitch">Three agents write a cited research report and grade it. If the critique scores it below 0.85, the writer revises against that exact feedback and they go again.</p>
+        <ul class="pts">
+          <li><b>Grounded:</b> Tavily web search and MCP page fetch feed a per-session FAISS index, so every claim cites a URL that was actually retrieved.</li>
+          <li><b>Cross-model critique:</b> the critic runs a different model (GPT-OSS 120B) from the writer (20B) to cut self-preference bias, scoring four rubrics.</li>
+          <li><b>Built to run:</b> FastAPI with SSE streaming, JWT auth, per-user rate limits, model rotation across 7 free models, a 25-topic eval harness and CI.</li>
+        </ul>
+        <div class="facts">
+          <div><b>3</b><span>agents</span></div>
+          <div><b>4</b><span>critique rubrics</span></div>
+          <div><b>25</b><span>eval topics</span></div>
+        </div>
+        <div class="stack">
+          <span class="pill">LangGraph</span><span class="pill">FastAPI</span><span class="pill">FAISS</span><span class="pill">MCP</span><span class="pill">Groq</span><span class="pill">OpenRouter</span><span class="pill">sentence-transformers</span>
+        </div>
+        <div class="links">
+          <a href="https://huggingface.co/spaces/johncenaqweewewwe/neuroResearch" target="_blank" rel="noopener">Live demo ↗</a>
+          <a href="https://github.com/prathvm-g/NeuroResearch" target="_blank" rel="noopener">Code ↗</a>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="demo-title"><span class="eyebrow">Self-correcting loop · simulation</span></div>
+        <div class="agents">
+          <div class="agent" id="agR"><b>Research</b><span>search, fetch, index</span></div>
+          <div class="agent" id="agW"><b>Writer</b><span>cited draft</span></div>
+          <div class="agent" id="agC"><b>Critique</b><span>4 rubrics</span></div>
+        </div>
+        <div class="loop-ctl">
+          <label for="thr">threshold <output id="thrOut">0.85</output><input id="thr" type="range" min="0.6" max="0.95" step="0.05" value="0.85"></label>
+          <label for="maxIt">max iterations <output id="maxOut">3</output><input id="maxIt" type="range" min="1" max="5" step="1" value="3" style="width:70px"></label>
+          <button class="runbtn" id="runLoop">Run</button>
+        </div>
+        <div class="rubric" id="rubric"></div>
+        <div class="log" id="loopLog" aria-live="polite"></div>
+      </div>
+    </article>
+  </section>
+
+  <section id="more" aria-labelledby="more-h">
+    <div class="sec-head">
+      <h2 id="more-h">Notebooks &amp; models</h2>
+      <div class="filters" role="group" aria-label="Filter notebooks" id="filters">
+        <button aria-pressed="true" data-f="all">All</button>
+        <button aria-pressed="false" data-f="nlp">NLP</button>
+        <button aria-pressed="false" data-f="cv">Vision</button>
+        <button aria-pressed="false" data-f="tab">Tabular</button>
+        <button aria-pressed="false" data-f="ts">Time series</button>
+      </div>
+    </div>
+    <div class="grid" id="nbGrid"></div>
+  </section>
+
+  <section id="toolbelt" aria-labelledby="tb-h">
+    <div class="sec-head">
+      <h2 id="tb-h">Toolbelt</h2>
+      <p>Pick a tool to see where I've used it.</p>
+    </div>
+    <div class="belt" id="belt"></div>
+    <p class="used" id="used" aria-live="polite">Pick a tool above.</p>
+  </section>
+
+  <section id="method" aria-labelledby="m-h">
+    <div class="sec-head">
+      <h2 id="m-h">How I build with AI</h2>
+      <p>I build with coding agents to move fast, and I write the rules that keep them honest. These come straight from my repos.</p>
+    </div>
+    <div class="rules">
+      <div class="rule"><q>Results that look too good are bugs until proven otherwise.</q><p>Any backtest with Sharpe above 3 or a win rate above 75% is flagged automatically and investigated before it counts.</p><p class="src">Quant-Bot · README</p></div>
+      <div class="rule"><q>No AI in the order path.</q><p>From data to order is deterministic Python. The model only reads the logs afterwards.</p><p class="src">Quant-Bot · safety rule 2</p></div>
+      <div class="rule"><q>Pre-register before the first backtest.</q><p>The hypothesis, parameters and pass criteria are committed first, and rejected strategies stay in the repo so their results reproduce.</p><p class="src">Quant-Bot · adding a strategy</p></div>
+      <div class="rule"><q>The product is never changed.</q><p>Generated images are checked against the seller's real photo, and nothing reaches their store until they approve it.</p><p class="src">FrameIQ · product promise</p></div>
+    </div>
+  </section>
+
+  <section id="contact" aria-labelledby="c-h">
+    <div class="contact">
+      <div>
+        <p class="eyebrow">Open to data science &amp; ML roles and internships</p>
+        <h2 id="c-h">Let's build something that ships.</h2>
+      </div>
+      <div>
+        <div class="mail">
+          <code id="email">pratham16034@gmail.com</code>
+          <button class="ghost" id="copyMail">Copy</button>
+        </div>
+        <div class="links">
+          <a href="https://github.com/prathvm-g" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/pratham-gupta-643066270" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><span>© 2026 Pratham Gupta</span><span class="mono">Hand-built. No frameworks, no templates.</span></footer>
+
+<script>
+(() => {
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- k-NN lab ---------- */
+const cv = document.getElementById('knn'), ctx = cv.getContext('2d');
+let pts = [], cls = 0, K = 5;
+function seed(){ // two interleaved moons, deterministic
+  pts = []; let s = 7; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 22; i++){ const t = Math.PI * i / 21;
+    pts.push({x:.30 + .22*Math.cos(t) + (r()-.5)*.07, y:.55 - .25*Math.sin(t) + (r()-.5)*.07, c:0});
+    pts.push({x:.52 - .22*Math.cos(t) + (r()-.5)*.07, y:.42 + .25*Math.sin(t) + (r()-.5)*.07, c:1}); }
+}
+function vote(x, y, skip){
+  const d = [];
+  for (let i = 0; i < pts.length; i++){ if (i === skip) continue; const p = pts[i]; d.push([(p.x-x)**2 + (p.y-y)**2, p.c]); }
+  d.sort((a,b) => a[0]-b[0]); let s = 0; const k = Math.min(K, d.length);
+  for (let i = 0; i < k; i++) s += d[i][1];
+  return k ? s / k : .5;
+}
+function drawKnn(){
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const c0 = css('--c0'), c1 = css('--c1'), bg = css('--surface'), line = css('--line');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,w,h);
+  const cell = 7;
+  if (pts.some(p => p.c === 0) && pts.some(p => p.c === 1)){
+    for (let x = 0; x < w; x += cell) for (let y = 0; y < h; y += cell){
+      const v = vote((x+cell/2)/w, (y+cell/2)/h, -1);
+      ctx.globalAlpha = .08 + .2 * Math.abs(v - .5) * 2;
+      ctx.fillStyle = v >= .5 ? c1 : c0; ctx.fillRect(x, y, cell, cell);
+    }
+  }
+  ctx.globalAlpha = 1; ctx.strokeStyle = line; ctx.lineWidth = 1;
+  for (let i = 1; i < 5; i++){ ctx.beginPath(); ctx.moveTo(w*i/5, 0); ctx.lineTo(w*i/5, h); ctx.moveTo(0, h*i/5); ctx.lineTo(w, h*i/5); ctx.stroke(); }
+  for (const p of pts){
+    ctx.beginPath(); ctx.arc(p.x*w, p.y*h, 5, 0, Math.PI*2);
+    ctx.fillStyle = p.c ? c1 : c0; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = bg; ctx.stroke();
+  }
+  // leave-one-out accuracy
+  const el = document.getElementById('knnAcc');
+  if (pts.length > K){ let ok = 0; pts.forEach((p,i) => { if ((vote(p.x,p.y,i) >= .5 ? 1 : 0) === p.c) ok++; });
+    el.textContent = `LOO acc ${(100*ok/pts.length).toFixed(1)}% · n=${pts.length}`; }
+  else el.textContent = `n=${pts.length} · add more points`;
+}
+cv.addEventListener('click', e => { const b = cv.getBoundingClientRect();
+  pts.push({x:(e.clientX-b.left)/b.width, y:(e.clientY-b.top)/b.height, c:cls}); drawKnn(); });
+const setCls = c => { cls = c; cls0.setAttribute('aria-pressed', c===0); cls1.setAttribute('aria-pressed', c===1); };
+cls0.onclick = () => setCls(0); cls1.onclick = () => setCls(1);
+kSlider.oninput = () => { K = +kSlider.value; kOut.textContent = K; drawKnn(); };
+knnReset.onclick = () => { seed(); drawKnn(); };
+knnClear.onclick = () => { pts = []; drawKnn(); };
+seed(); new ResizeObserver(drawKnn).observe(cv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawKnn);
+new MutationObserver(drawKnn).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+/* ---------- FrameIQ stepper ---------- */
+const stages = [
+  ['Shoot', 'Camera coach', 'The seller points a phone at the product. MediaPipe runs in the browser and checks light, focus and framing, and the coach says when to take the shot.', 'components/camera/CameraCapture.tsx'],
+  ['Analyse', 'Read the product', 'The photo is uploaded to Cloudinary and analysed: what the product is, its category, and what a buyer needs to know.', 'app/api/analyze/route.ts'],
+  ['Cut out', 'White main image', 'The real product is cut out of the photo and placed on clean white, the image marketplaces require.', 'Real pixels from the seller\'s photo, not a generated copy'],
+  ['Scenes', 'Three lifestyle shots', 'The seller picks a style (studio white, natural wood, marble, festive) and gets a hero shot, an in-context shot and a close-up.', 'app/api/products/[id]/scenes'],
+  ['Verify', 'Fidelity check', 'Each image is compared to the original photo. If anything drifted, that image is made again.', 'check'],
+  ['Publish', 'Draft in the store', 'Title, description and tags are written, and one tap sends the listing to Shopify as a draft, or to Amazon.in for pilot sellers.', 'app/api/products/[id]/shopify'],
+];
+const stepsEl = document.getElementById('fiqSteps'), body = document.getElementById('fiqBody');
+let cur = 0, timer = null;
+stages.forEach((s,i) => { const b = document.createElement('button'); b.role = 'tab'; b.id = 'fiqTab'+i;
+  b.innerHTML = `<span class="n">0${i+1}</span>${s[0]}`; b.onclick = () => { stop(); show(i); }; stepsEl.append(b); });
+function show(i){
+  cur = i; [...stepsEl.children].forEach((b,j) => { b.setAttribute('aria-selected', j===i); b.classList.toggle('done', j<i); });
+  const s = stages[i];
+  let extra = `<p class="under">${s[3]}</p>`;
+  if (s[3] === 'check'){
+    const redo = Math.random() < .5 ? 2 : -1;
+    extra = `<div class="check">${['shape','colour','text','logo'].map((k,j) => `<span class="${j===redo?'redo':'ok'}">${k} ${j===redo?'✗ redo':'✓'}</span>`).join('')}</div>`;
+  }
+  body.innerHTML = `<h4>${s[1]}</h4><p>${s[2]}</p>${extra}`;
+}
+function stop(){ clearInterval(timer); timer = null; fiqPlay.textContent = '▶ Play'; }
+fiqPlay.onclick = () => { if (timer) return stop(); fiqPlay.textContent = '❚❚ Pause'; show(0);
+  timer = setInterval(() => cur < stages.length-1 ? show(cur+1) : stop(), 1800); };
+show(0);
+
+/* ---------- Quant Bot chart (backtests/RESULTS.md) ---------- */
+const runs = {
+  'intraday_high v1': {git:'ca39ad0', d:[['IS',.94],['OOS',2.63,1],['WF0 hi',-1.27],['WF1 mid',-1.07],['WF2 mid',2.25],['WF3 lo',4.26,1],['WF4 hi',.83],['WF5 lo',7.02,1],['Gold',1.79]],
+    v:'Out-of-sample looked great, then three slices tripped the "too good" flags (win rate over 75%, a near-straight equity curve). Treated as a bug, so the rule was revised.'},
+  'intraday_high v2': {git:'6df9565', d:[['IS',2.83],['OOS',.77],['WF0 hi',1.5],['WF1 mid',-.33],['WF2 mid',3.67,1],['WF3 lo',-3.94],['WF4 hi',1.94],['WF5 lo',1.26],['Gold',5.66,1]],
+    v:'The revision is less flattering and more believable: positive in most regimes, with the outliers flagged for review. A later version of this strategy is now paper-trading.'},
+  'ema_cross': {git:'2a966be', d:[['IS',.11],['OOS',2.25],['WF0 hi',1.12],['WF1 mid',3.22,1],['WF2 hi',-1.53],['WF3 mid',-7.78],['WF4 lo',5.32,1],['WF5 lo',2.75],['Gold',.86]],
+    v:'Sharpe swings from −7.8 to +5.3 across regimes. That\'s noise, not an edge. Not deployed.'},
+};
+const seg = document.getElementById('qbSeg');
+Object.keys(runs).forEach((k,i) => { const b = document.createElement('button'); b.textContent = k.replace('intraday_high ','ih '); b.title = k;
+  b.setAttribute('aria-pressed', i===0); b.onclick = () => { [...seg.children].forEach(x => x.setAttribute('aria-pressed', x===b)); drawQB(k); }; seg.append(b); });
+function drawQB(key){
+  const r = runs[key], W = 560, H = 250, L = 34, R = 8, T = 12, B = 30, lo = -8, hi = 8;
+  const y = v => T + (hi - v) / (hi - lo) * (H - T - B), bw = (W - L - R) / r.d.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sharpe ratio by validation slice for ${key}"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="var(--warn)"/></pattern></defs>`;
+  for (let v = lo; v <= hi; v += 4) s += `<line class="${v?'grid':'zero'}" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v>0?'+':''}${v}</text>`;
+  s += `<line x1="${L}" x2="${W-R}" y1="${y(3)}" y2="${y(3)}" stroke="var(--warn)" stroke-dasharray="3 4" stroke-width="1"/><text x="${W-R}" y="${y(3)-5}" text-anchor="end" style="fill:var(--warn)">Sharpe 3 · suspicious</text>`;
+  r.d.forEach(([lab, v, flag], i) => {
+    const x = L + i*bw + bw*.18, w = bw*.64, y0 = y(0), y1 = y(v);
+    s += `<rect x="${x}" y="${Math.min(y0,y1)}" width="${w}" height="${Math.max(1,Math.abs(y1-y0))}" rx="2" fill="${flag?'url(#hatch)':'var(--c0)'}" ${flag?'stroke="var(--warn)"':''}><title>${lab}: Sharpe ${v}</title></rect>`;
+    s += `<text x="${x+w/2}" y="${v>=0?y1-5:y1+13}" text-anchor="middle" style="fill:var(--ink)">${v.toFixed(2)}</text>`;
+    s += `<text x="${x+w/2}" y="${H-10}" text-anchor="middle">${lab}</text>`;
+  });
+  document.getElementById('qbChart').innerHTML = s + '</svg>';
+  document.getElementById('qbVerdict').innerHTML = `<span class="mono" style="color:var(--muted)">${r.git}</span> · ${r.v}`;
+}
+drawQB('intraday_high v1');
+
+/* ---------- NeuroResearch loop ---------- */
+const rubs = ['factual_support','coverage','structure','clarity'];
+const rubEl = document.getElementById('rubric'), log = document.getElementById('loopLog');
+rubEl.innerHTML = [...rubs, 'overall'].map(k => `<div class="rrow${k==='overall'?' total':''}"><span>${k}</span><div class="bar"><i id="b_${k}" style="width:0"></i>${k==='overall'?'<span class="thr" id="thrMark"></span>':''}</div><span id="v_${k}">–</span></div>`).join('');
+const thrMark = () => document.getElementById('thrMark').style.left = (thr.value*100)+'%';
+thr.oninput = () => { thrOut.textContent = (+thr.value).toFixed(2); thrMark(); };
+maxIt.oninput = () => maxOut.textContent = maxIt.value;
+thrMark();
+log.innerHTML = 'Press Run to watch a report get drafted, critiqued and revised.';
+const sleep = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+const lit = id => ['agR','agW','agC'].forEach(a => document.getElementById(a).classList.toggle('on', a===id));
+runLoop.onclick = async () => {
+  runLoop.disabled = true; log.innerHTML = ''; const T = +thr.value, M = +maxIt.value;
+  const add = h => { log.insertAdjacentHTML('beforeend', h + '<br>'); log.scrollTop = log.scrollHeight; };
+  let base = .52 + Math.random()*.1;
+  for (let it = 1; it <= M; it++){
+    lit('agR'); add(`iter ${it} · research: ${it===1?'3 searches, 4 pages fetched, FAISS index built':'re-querying index for weak sections'}`); await sleep(650);
+    lit('agW'); add(`iter ${it} · writer: ${it===1?'draft with inline [Source](url) citations':'revising against critique feedback'}`); await sleep(650);
+    lit('agC');
+    const sc = rubs.map(() => Math.min(.99, base + (Math.random()-.35)*.12));
+    const tot = sc.reduce((a,b) => a+b) / sc.length;
+    rubs.forEach((k,i) => { document.getElementById('b_'+k).style.width = sc[i]*100+'%'; document.getElementById('v_'+k).textContent = sc[i].toFixed(2); });
+    document.getElementById('b_overall').style.width = tot*100+'%'; document.getElementById('v_overall').textContent = tot.toFixed(2);
+    await sleep(500);
+    if (tot >= T){ add(`<span class="pass">iter ${it} · critique ${tot.toFixed(2)} ≥ ${T.toFixed(2)} → report accepted</span>`); break; }
+    const weak = rubs[sc.indexOf(Math.min(...sc))];
+    add(`<span class="fail">iter ${it} · critique ${tot.toFixed(2)} &lt; ${T.toFixed(2)} → weakest: ${weak}</span>`);
+    if (it === M) add('max iterations reached → best draft returned');
+    base += .11 + Math.random()*.06;
+  }
+  lit(null); runLoop.disabled = false; runLoop.textContent = 'Run again';
+};
+
+/* ---------- Notebooks ---------- */
+const nbs = [
+  ['Pneumonia-Detection','Deep-learning CNN that detects pneumonia from chest X-rays.','cv','Keras · CNN'],
+  ['CV-image-processing-toolkit','Modular computer-vision toolkit that applies real-time image filters through a web interface.','cv','OpenCV'],
+  ['StackOverflow-Tag-Recommadation','Multi-label tag recommender: TF-IDF features and a linear SVM, scored with micro-F1 and precision@5.','nlp','TF-IDF · LinearSVC'],
+  ['Womens-Clothing-Review-NLP','Predicts whether a shopper recommends a product from their review, with error analysis and business insights.','nlp','NLP · classification'],
+  ['Spam-Email-Classification','Classifies emails as spam or not spam with NLP features.','nlp','NLP'],
+  ['Customer-Churn-Prediction','Churn model with business-driven feature engineering, model selection and impact analysis.','tab','scikit-learn'],
+  ['Weather-Forecasting','Forecasting weather from historical observations.','ts','Time series'],
+  ['supermarket-sales-analysis','Branch performance, customer behaviour, best-selling product lines and satisfaction in a supermarket dataset.','tab','EDA · pandas'],
+  ['Waiter-tip-prediction','Predicts restaurant tips with linear regression. Where it started.','tab','Regression'],
+];
+const tagName = {nlp:'NLP', cv:'Vision', tab:'Tabular', ts:'Time series'};
+nbGrid.innerHTML = nbs.map(([n,d,t,m]) => `<a class="card" data-t="${t}" href="https://github.com/prathvm-g/${n}" target="_blank" rel="noopener"><h4>${n.replace(/-/g,' ')}</h4><p>${d}</p><div class="meta"><span>${tagName[t]}</span><span>${m}</span></div></a>`).join('');
+filters.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  [...filters.children].forEach(x => x.setAttribute('aria-pressed', x===b));
+  [...nbGrid.children].forEach(c => c.hidden = !(b.dataset.f === 'all' || c.dataset.t === b.dataset.f)); };
+
+/* ---------- Toolbelt ---------- */
+const belt = {
+  'Data & ML': {Python:['Quant Bot','NeuroResearch','every notebook'], pandas:['Quant Bot','Churn','Supermarket sales'], 'scikit-learn':['StackOverflow tags','Churn','Spam','Tip prediction'], 'TensorFlow / Keras':['Pneumonia detection'], SQL:['Quant Bot (SQLite logs)','coursework'], 'Feature engineering':['Churn','Quant Bot regime features']},
+  'LLMs & agents': {LangGraph:['NeuroResearch'], 'RAG / FAISS':['NeuroResearch'], MCP:['NeuroResearch'], 'Gemini / Groq':['FrameIQ','NeuroResearch'], 'Eval harnesses':['NeuroResearch (25 topics)'], 'Claude Code':['FrameIQ','Quant Bot']},
+  'Product engineering': {'Next.js / React':['FrameIQ'], TypeScript:['FrameIQ'], FastAPI:['NeuroResearch'], MongoDB:['FrameIQ'], MediaPipe:['FrameIQ camera coach'], 'Payments (Razorpay)':['FrameIQ']},
+  'Rigor & ops': {pytest:['Quant Bot (100% branch on risk)','NeuroResearch'], 'Walk-forward validation':['Quant Bot'], 'GitHub Actions':['Quant Bot watchdog','NeuroResearch CI'], Vercel:['FrameIQ'], 'Hugging Face Spaces':['NeuroResearch'], Sentry:['FrameIQ']},
+};
+const beltEl = document.getElementById('belt'), used = document.getElementById('used');
+beltEl.innerHTML = Object.entries(belt).map(([g, items]) => `<div><h4>${g}</h4><div class="chips">${Object.keys(items).map(k => `<button class="chip" aria-pressed="false" data-g="${g}" data-k="${k}">${k}</button>`).join('')}</div></div>`).join('');
+beltEl.onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
+  beltEl.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c===b));
+  used.innerHTML = `<b>${b.dataset.k}</b> → ${belt[b.dataset.g][b.dataset.k].join(' · ')}`; };
+beltEl.querySelector('.chip').click();
+
+/* ---------- copy email ---------- */
+copyMail.onclick = async () => {
+  try { await navigator.clipboard.writeText(email.textContent); copyMail.textContent = 'Copied'; }
+  catch { const r = document.createRange(); r.selectNodeContents(email); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copyMail.textContent = 'Selected, press Ctrl+C'; }
+  setTimeout(() => copyMail.textContent = 'Copy', 2000);
+};
+})();
+</script>
