@@ -55,8 +55,14 @@ nav ul a{text-decoration:none;color:var(--muted)}
 nav ul a:hover{color:var(--ink)}
 @media (max-width:620px){nav ul li.opt{display:none}}
 
-/* hero */
-.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:64px 56px}
+/* hero + animated net background (Vanta NET) */
+html,body{overflow-x:clip}
+.net-bg{position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to bottom,#000 75%,transparent);mask-image:linear-gradient(to bottom,#000 75%,transparent)}
+.net-bg::after{content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 75%,transparent) 40%,transparent 70%)}
+@media (max-width:860px){.net-bg::after{background:color-mix(in srgb,var(--bg) 55%,transparent)}}
+.hero{position:relative;z-index:0;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:64px 56px}
 @media (max-width:860px){.hero{grid-template-columns:1fr;gap:32px;padding-block:40px}}
 .hero h1{font-size:clamp(44px,7vw,76px);line-height:.95;font-weight:800}
 .hero h1 em{font-style:normal;color:var(--c0)}
@@ -223,6 +229,7 @@ footer{padding-block:28px 40px;border-top:1px solid var(--line);font-size:13px;c
 
 <main class="wrap" id="top">
   <header class="hero">
+    <div class="net-bg" id="netBg" aria-hidden="true"></div>
     <div>
       <p class="eyebrow">Data science student · builds with AI agents</p>
       <h1>Pratham<br><em>Gupta</em></h1>
@@ -433,10 +440,32 @@ footer{padding-block:28px 40px;border-top:1px solid var(--line);font-size:13px;c
 </main>
 <footer class="wrap"><span>© 2026 Pratham Gupta</span><span class="mono">Hand-built. No frameworks, no templates.</span></footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
 <script>
 (() => {
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Vanta NET hero background (portfolio colours) ---------- */
+const hexNum = v => parseInt(css(v).replace('#', ''), 16);
+const netColors = () => ({ color: hexNum('--c0'), backgroundColor: hexNum('--bg') });
+let net = null;
+function startNet() {
+  if (reduce || !window.VANTA || !window.THREE) return;
+  try {
+    if (net) net.destroy();
+    net = VANTA.NET({
+      el: '#netBg', mouseControls: true, touchControls: true, gyroControls: false,
+      minHeight: 200.00, minWidth: 200.00, scale: 1.00, scaleMobile: 1.00,
+      points: 10.00, maxDistance: 20.00, spacing: 15.00, showDots: true,
+      ...netColors()
+    });
+  } catch (e) { net = null; } // no WebGL: page still works, just without the net
+}
+startNet();
+// Vanta picks its line blending at start, so restart on a theme change instead of recolouring
+const recolorNet = startNet;
 
 /* ---------- k-NN lab ---------- */
 const cv = document.getElementById('knn'), ctx = cv.getContext('2d');
@@ -488,8 +517,9 @@ kSlider.oninput = () => { K = +kSlider.value; kOut.textContent = K; drawKnn(); }
 knnReset.onclick = () => { seed(); drawKnn(); };
 knnClear.onclick = () => { pts = []; drawKnn(); };
 seed(); new ResizeObserver(drawKnn).observe(cv);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawKnn);
-new MutationObserver(drawKnn).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+const onTheme = () => { drawKnn(); recolorNet(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 
 /* ---------- FrameIQ stepper ---------- */
 const stages = [
